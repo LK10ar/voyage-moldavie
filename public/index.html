@@ -117,6 +117,7 @@ const PLAN=[
 PLAN.forEach(p=>{if(!items.some(i=>i.id===p.id))items.push(p)});
 if(!items.some(i=>i.id==='p-fp'))items.push({id:'p-fp',type:'cost',base:440.98,extra:45,updatedAt:1});
 if(!items.some(i=>i.id==='p-cfg'))items.push({id:'p-cfg',type:'cfg',people:2,updatedAt:1});
+if(!items.some(i=>i.id==='p-wal'))items.push({id:'p-wal',type:'wallet',cash:185,bank:500.05,updatedAt:1});
 {const h=items.find(i=>i.id==='p-h1');if(h&&!h.price&&h.updatedAt<=1){h.price=51;h.notes='2 adultes · 2 nuits · arrivée 15:00–23:00 · départ avant 11:00 · réservation confirmée · annulation gratuite';h.updatedAt=2}}
 const days=[];for(let d=new Date('2026-12-07T12:00');d<=new Date('2026-12-20T12:00');d.setDate(d.getDate()+1))days.push(d.toISOString().slice(0,10));
 const today=new Date().toLocaleDateString('sv');let day=days.includes(today)?today:days[0];
@@ -154,6 +155,23 @@ const flCard=(f,full)=>`<div class="card bp"><div class="a"><div><div class="cod
 <div class="z"><div><div class="big">${f.dep.slice(11)} → ${f.arr.slice(11)}${f.arr.slice(0,10)!==f.dep.slice(0,10)?' +1':''}</div><div class="m">${esc(f.co)}</div></div>
 ${full?`<button class="btn ${f.done?'ok':''}" onclick="chk('${f.id}')">${f.done?'✓ Enregistré':'Enregistré ?'}</button>`:''}</div></div>`;
 function setP(v){put({...cfg(),people:Math.max(1,parseInt(v)||1),updatedAt:Date.now()})}
+// Argent de côté (€) + taux de change EUR → leu moldave (MDL)
+let FX=null;try{FX=JSON.parse(localStorage.getItem('moldavie_fx')||'null')}catch(e){}
+const fmtL=n=>Math.round(n||0).toLocaleString('fr-FR')+' lei',dec=x=>String(x||0).replace('.',',');
+const wal=()=>items.find(i=>i.id==='p-wal')||{id:'p-wal',type:'wallet',cash:0,bank:0};
+function setW(k,v){put({...wal(),[k]:num(v),updatedAt:Date.now()})}
+function walletCard(){const w=wal();return`<div class="card"><div class="gs" style="margin:0 0 4px">💶 Argent de côté</div>
+  <div class="g2"><div><label>💵 Cash (€)</label><input type="text" inputmode="decimal" value="${dec(w.cash)}" onchange="setW('cash',this.value)"></div><div><label>🏦 Banque Revolut (€)</label><input type="text" inputmode="decimal" value="${dec(w.bank)}" onchange="setW('bank',this.value)"></div></div>
+  <div class="row2" style="margin-top:12px"><span>Total disponible</span><b>${eur((w.cash||0)+(w.bank||0))}</b></div>
+  <div id="fx" class="m" style="margin-top:6px"></div></div>`}
+function paintFx(){const e=$('#fx');if(!e)return;const w=wal(),t=(w.cash||0)+(w.bank||0);
+  e.innerHTML=FX?`<div class="row2"><span>Taux de change</span><b>1 € = ${FX.r.toLocaleString('fr-FR',{maximumFractionDigits:4})} lei</b></div><div class="row2"><span>💵 Cash</span><b>${fmtL(w.cash*FX.r)}</b></div><div class="row2"><span>🏦 Revolut</span><b>${fmtL(w.bank*FX.r)}</b></div><div class="row2"><span>Total en lei</span><b>${fmtL(t*FX.r)}</b></div><div class="m" style="margin-top:6px;font-size:.72rem">Taux mis à jour à ${new Date(FX.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}${FX.off?' · hors ligne, dernier taux connu':''}</div>`:'<div class="m">Chargement du taux de change…</div>'}
+async function fx(){try{let r;
+    try{const j=await(await fetch('https://open.er-api.com/v6/latest/EUR',{cache:'no-store'})).json();r=j.rates.MDL}
+    catch(e){const j=await(await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json')).json();r=j.eur.mdl}
+    if(!(r>0))throw 0;FX={r,t:Date.now()};try{localStorage.setItem('moldavie_fx',JSON.stringify(FX))}catch(e){}}
+  catch(e){if(FX)FX.off=1}
+  paintFx()}
 function setF(k,v){const c=items.find(i=>i.id==='p-fp')||{id:'p-fp',type:'cost',base:0,extra:0};put({...c,[k]:k==='pp'?v==='1':num(v),updatedAt:Date.now()})}
 function chk(id){const f=items.find(i=>i.id===id);put({...f,done:!f.done,updatedAt:Date.now()})}
 function render(){
@@ -167,7 +185,7 @@ function render(){
     all.forEach(a=>{const k=CN[a.cat]||CN['✨'];cat[k]=(cat[k]||0)+cost(a)});
     const tot=Object.values(cat).reduce((s,v)=>s+v,0);let run=fcost();
     const dts=[...new Set(all.filter(a=>cost(a)>0).map(a=>a.date))].sort(),v2=x=>String(x).replace('.',',');
-    h+=`<div class="sum" style="margin-top:4px"><div class="m">Total du voyage<span class="big2" style="display:block">${eur(tot)}</span></div><div class="m">Par personne (${n})<span class="big2" style="display:block;color:var(--b)">${eur(tot/n)}</span></div></div>
+    h+=walletCard()+`<div class="sum" style="margin-top:4px"><div class="m">Total du voyage<span class="big2" style="display:block">${eur(tot)}</span></div><div class="m">Par personne (${n})<span class="big2" style="display:block;color:var(--b)">${eur(tot/n)}</span></div></div>
     <div class="card"><div class="gs" style="margin:0 0 4px">Détail par poste</div>${Object.entries(cat).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]).map(e=>`<div class="row2"><span>${e[0]}</span><span><b>${eur(e[1])}</b> <span class="m">· ${eur(e[1]/n)}/pers.</span></span></div>`).join('')}</div>
     <div class="card"><div class="gs" style="margin:0 0 4px">Cumul jour par jour</div><div class="row2"><span>✈️ Billets d’avion</span><b>${eur(run)}</b></div>${dts.map(d=>{const v=all.filter(a=>a.date===d).reduce((s,a)=>s+cost(a),0);run+=v;return`<div class="row2"><span style="text-transform:capitalize">${fmtS(d)} <span class="m">+${eur(v)}</span></span><b>${eur(run)}</b></div>`}).join('')}</div>
     <div class="card"><div class="gs" style="margin:0 0 4px">Réglages</div><label>Nombre de personnes</label><input type="number" inputmode="numeric" min="1" value="${n}" onchange="setP(this.value)">
@@ -189,7 +207,7 @@ function render(){
       ${a.addr?`<a class="tag" onclick="event.stopPropagation()" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.addr)}">📍 ${esc(a.addr)}</a>`:''}
       ${a.url?`<a class="tag" onclick="event.stopPropagation()" target="_blank" rel="noopener" href="${esc(link(a.url))}">🔗 Site web</a>`:''}${a.notes?`<div class="m" style="margin-top:6px">${esc(a.notes)}</div>`:''}</div></div>`);
     if(!dt.length)h+=`<div class="card m" style="text-align:center">Rien de prévu ce jour-là.<br>Appuie sur + ou pioche une idée dans le Guide 🧭</div>`}
-  $('#main').innerHTML=h}
+  $('#main').innerHTML=h;paintFx()}
 const TY=[['🛏️','Hôtel'],['🚗','Location'],['⛽','Essence'],['🚌','Transport'],['🍽️','Resto'],['🏛️','Visite'],['🍷','Cave'],['🌳','Nature'],['🎁','Souvenir'],['🛍️','Shopping'],['✨','Autre']];
 $('#tiles').innerHTML=TY.map(t=>`<button type="button" class="tile" data-c="${t[0]}" onclick="tc('${t[0]}')"><span>${t[0]}</span>${t[1]}</button>`).join('');
 const LB={'🛏️':['Arrivée','Heure d’arrivée','Départ','Heure de départ'],'🚗':['Retrait','Heure de retrait','Retour','Heure de retour']},LD=['Date','Heure','Jusqu’au','Heure de fin'];
@@ -227,5 +245,6 @@ function saveF(e){e.preventDefault();const d=$('#fd').value,en=$('#fe').value,t=
 function delF(){if(!confirm('Supprimer cet élément ?'))return;const a=items.find(i=>i.id===$('#fid').value);closeF();put({...a,deleted:true,updatedAt:Date.now()});toast('Supprimé')}
 addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});addEventListener('offline',()=>setS('offline'));setInterval(cd,6e4);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js');
-render();sync();
+render();sync();fx();
+setInterval(()=>{if(!document.hidden)fx()},3e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)fx()});addEventListener('online',fx);
 </script></body></html>
