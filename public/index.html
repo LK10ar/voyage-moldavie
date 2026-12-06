@@ -55,8 +55,9 @@ input,textarea,select{width:100%;padding:11px;border:1px solid var(--l);border-r
 .big2{font-size:1.8rem;font-weight:800;color:var(--r);line-height:1.15}
 .sum div[onclick]{cursor:pointer;position:relative}.sum div[onclick]:after{content:"›";position:absolute;right:12px;top:6px;font-size:1.3rem;opacity:.45}
 .row2[onclick]{cursor:pointer}
+#lg{display:flex;gap:4px}#lg button{border:0;font-size:.7rem;font-weight:800;padding:5px 10px;border-radius:99px;background:#ffffff26;color:#fff}#lg button.on{background:#fff;color:#0b1f4d}
 </style></head><body>
-<div class="hero"><div class="top"><h1>🇲🇩 Moldavie<small>Décembre 2026</small></h1><span id="st"></span></div><div id="cd"></div><div id="cdl"></div></div>
+<div class="hero"><div class="top"><h1>🇲🇩 Moldavie<small>Décembre 2026</small></h1><div style="display:flex;gap:8px;align-items:center"><span id="lg"><button type="button" data-l="fr" onclick="setLang('fr')">FR</button><button type="button" data-l="ru" onclick="setLang('ru')">RU</button></span><span id="st"></span></div></div><div id="cd"></div><div id="cdl"></div></div>
 <main id="main"></main>
 <button id="fab" onclick="openF()" aria-label="Ajouter">+</button>
 <nav><button id="t-agenda" onclick="setTab('agenda')"><span>📅</span>Agenda</button><button id="t-vols" onclick="setTab('vols')"><span>✈️</span>Vols</button><button id="t-budget" onclick="setTab('budget')"><span>💰</span>Budget</button><button id="t-guide" onclick="setTab('guide')"><span>🧭</span>Guide</button></nav>
@@ -77,6 +78,7 @@ input,textarea,select{width:100%;padding:11px;border:1px solid var(--l);border-r
 </form></div>
 <script>
 const K='moldavie_items',T='moldavie_token',$=s=>document.querySelector(s),dlg=$('#dlg');
+let LG=localStorage.getItem('moldavie_lang')==='ru'?'ru':'fr';const loc=()=>LG==='ru'?'ru-RU':'fr-FR';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SEED=[['f1','BOD','BER','Bordeaux','Berlin','2026-12-07 21:10','2026-12-07 23:10','easyJet U2 5154',1],
 ['f2','BER','WAW','Berlin','Varsovie','2026-12-08 11:25','2026-12-08 12:40','LOT LO388',1],
@@ -115,6 +117,81 @@ const PLAN=[
 {id:'p-kv',cat:'🏛️',title:'Musée Kvint',date:'2026-12-18',addr:'Kvint, Tiraspol',price:28.40,notes:'Pour 2 personnes'}
 ].map(p=>({time:'',url:'',price:0,...p,type:'act',updatedAt:1}));
 PLAN.forEach(p=>{if(!items.some(i=>i.id===p.id))items.push(p)});
+
+// ===== Langue FR / RU : dictionnaire + moteur =====
+const R=Object.assign(Object.create(null),{
+'🇲🇩 Moldavie':'🇲🇩 Молдова','Décembre 2026':'Декабрь 2026','✓ Synchronisé':'✓ Синхронизировано','Hors ligne':'Нет сети','jours':'дней','heures':'часов','min':'мин','Voyage terminé':'Поездка окончена',
+'Agenda':'Планы','Vols':'Рейсы','Budget':'Бюджет','Guide':'Гид','Fermer':'Закрыть','+ Ajouter':'+ Добавить',
+'Nouvelle activité':'Новое занятие','Modifier':'Изменить','Type':'Тип','Titre':'Название','Date':'Дата','Heure':'Время','Jusqu’au':'До даты','Heure de fin':'Время окончания','Prix (€)':'Цена (€)','Ce prix est pour':'Эта цена за','Tout le groupe':'Всю группу','1 personne':'1 человека','Site web':'Сайт','Adresse':'Адрес','Notes':'Заметки','Supprimer':'Удалить','Enregistrer':'Сохранить','Ex. Visite de Cricova':'Напр. Экскурсия в Крикову','Rue, ville':'Улица, город',
+'Arrivée':'Заезд','Heure d’arrivée':'Время заезда','Départ':'Выезд','Heure de départ':'Время выезда','Retrait':'Получение','Heure de retrait':'Время получения','Retour':'Возврат','Heure de retour':'Время возврата',
+'Hôtel':'Отель','Location':'Аренда','Essence':'Бензин','Transport':'Транспорт','Resto':'Ресторан','Visite':'Экскурсия','Cave':'Винный погреб','Nature':'Природа','Souvenir':'Сувенир','Shopping':'Шопинг','Autre':'Другое',
+'Billets d’avion':'Авиабилеты','Détails dans Budget':'Подробности во вкладке «Бюджет»','Enregistré ?':'Регистрация ?','✓ Enregistré':'✓ Регистрация пройдена',
+'⚠️ Correspondances à Sofia et Barcelone : billets séparés (7 h 30 d’attente à Sofia, nuit à l’aéroport de Barcelone). Horaires en heure locale.':'⚠️ Пересадки в Софии и Барселоне: билеты раздельные (ожидание 7 ч 30 мин в Софии, ночь в аэропорту Барселоны). Время местное.',
+'Bordeaux':'Бордо','Berlin':'Берлин','Varsovie':'Варшава','Chișinău':'Кишинёв','Sofia':'София','Barcelone':'Барселона',
+'Total du voyage':'Всего за поездку','Par personne':'На человека','Détail par poste':'Расходы по статьям','Cumul jour par jour':'Накопление по дням','Réglages':'Настройки','Nombre de personnes':'Количество человек','Billets d’avion (€)':'Авиабилеты (€)','Supplément (€)':'Доплата (€)','Le montant des billets est pour':'Сумма за билеты указана за',
+'💶 Argent de côté':'💶 Отложенные деньги','💵 Cash (€)':'💵 Наличные (€)','🏦 Banque Revolut (€)':'🏦 Банк Revolut (€)','Total disponible':'Всего доступно','Taux de change':'Курс обмена','💵 Cash':'💵 Наличные','🏦 Revolut':'🏦 Revolut','Total en lei':'Всего в леях','Chargement du taux de change…':'Загрузка курса…','hors ligne, dernier taux connu':'нет сети, последний известный курс','Total':'Итого',
+'✈️ Billets d’avion':'✈️ Авиабилеты','🛏️ Hébergement':'🛏️ Проживание','🚗 Location voiture':'🚗 Аренда авто','⛽ Essence':'⛽ Бензин','🚌 Transport':'🚌 Транспорт','🍽️ Restaurants':'🍽️ Рестораны','🏛️ Visites':'🏛️ Достопримечательности','🍷 Caves':'🍷 Винные погреба','🌳 Nature':'🌳 Природа','🎁 Souvenirs':'🎁 Сувениры','🛍️ Shopping':'🛍️ Шопинг','✨ Autre':'✨ Другое',
+'Ce jour':'Этот день','🎟️ Activités':'🎟️ Занятия','Total cumulé':'Накопленный итог','Rien de prévu ce jour-là.':'В этот день ничего не запланировано.','Appuie sur + ou pioche une idée dans le Guide 🧭':'Нажми + или выбери идею в гиде 🧭','Heure libre':'Время свободное','En cours':'Продолжается','🔗 Site web':'🔗 Сайт',
+'À voir autour de Chișinău':'Что посмотреть вокруг Кишинёва','+ Ajouter à l’agenda':'+ Добавить в планы','Infos pratiques':'Полезная информация','Résumés d’après':'Краткое содержание по материалам','(CC BY-SA). Infos à vérifier avant le départ.':'(CC BY-SA). Проверьте информацию перед отъездом.',
+'🍽️ Restaurants & nourriture':'🍽️ Рестораны и еда','🎁 Souvenirs & shopping':'🎁 Сувениры и шопинг','Historique':'История','Rien pour l’instant.':'Пока ничего нет.',
+'Titre et date requis':'Нужны название и дата','La fin est avant le début':'Конец раньше начала','Supprimé':'Удалено','⚠️ Stockage bloqué':'⚠️ Хранилище заблокировано','Supprimer cet élément ?':'Удалить этот элемент?','Code d’accès':'Код доступа',
+'hors ligne':'нет сети'
+});
+const TO={'✓ Enregistré':'✓ Сохранено'};
+const GRU=[['Крикова','Подземные винные погреба у столицы: осмотр по галереям с дегустацией. Бронируйте заранее.'],
+['Милешты Мичь','Огромный погреб-лабиринт, одна из крупнейших винных коллекций мира. Экскурсия и дегустация.'],
+['Старый Орхей','Пещерный монастырский комплекс и археологический памятник на природе — главная однодневная поездка из Кишинёва.'],
+['Ботанический сад','Самый большой парк Кишинёва, рядом с городскими воротами. Троллейбус 22 или 30 из центра.'],
+['Парк Рышкань','32 гектара леса для спокойных прогулок. Автобус 5 или A.'],
+['Парк Штефана чел Маре','Главный центральный парк, идеален для прогулки между осмотрами.'],
+['Центральный рынок (Piața Centrală)','Сыры, плэчинты (слоёные пироги), простая и недорогая еда. Рядом недорогие хостелы.'],
+['Районные пекарни','Простая и очень вкусная выпечка и утренний кофе повсюду в городе.']];
+const IRU=[['Валюта','Молдавский лей (MDL). Карты принимают в городе, но держите немного наличных для рынков и экскурсий.'],
+['Аэропорт','Кишинёв (RMO) — единственный международный аэропорт. Wizz Air, HiSky и Fly One летают в несколько городов. Яссы (Румыния) — соседний аэропорт.'],
+['Транспорт','Один железнодорожный вокзал (Gara Centrală, поезда в Румынию и Украину). Автовокзалы для поездок по стране.'],
+['Декабрь','Холодная зима: возьмите тёплое пальто, перчатки, шапку и непромокаемую обувь.'],
+['Розетки','230 В, европейские розетки (тип C/F), как во Франции.'],
+['Въезд','Проверьте условия въезда и рекомендации для путешественников на сайте МИД. Не ездите в Приднестровье, не узнав заранее.']];
+const PR={'p-h1':['Апарт-отель Bulevardul Moscova','2 взрослых · 2 ночи · заезд 15:00–23:00 · выезд до 11:00 · бронь подтверждена · бесплатная отмена'],
+'p-h2':['Апарт-отель Bulevardul Moscova (семейная студия)','2 взрослых · 2 ночи · ≈ 1 647 MDL оплата на месте · бесплатная отмена до 15/12 23:59 · тел. +373 691 31 024'],
+'p-d9':['Кишинёв: парки и музеи','Добавь каждый парк и музей с адресом и ценой.'],
+'p-c1':['Аренда автомобиля','Получение 10/12 в 10:00 · возврат 17/12 в 18:00'],
+'p-m1':['Погреб Милешты Мичь','Для 2 человек'],
+'p-cm':['Комрат: осмотр города','Остановка по дороге в Вулканешты'],
+'p-vu':['Едем в Вулканешты',''],
+'p-tb':['Автобус в Тирасполь','Паспорт обязателен · вечером возвращение в Кишинёв'],
+'p-kv':['Музей Квинт','Для 2 человек']};
+G.forEach((g,i)=>{R[g.t]=GRU[i][0];R[g.d]=GRU[i][1]});
+INFO.forEach((x,i)=>{R[x[1]]=IRU[i][0];R[x[2]]=IRU[i][1]});
+PLAN.forEach(p=>{const r=PR[p.id];if(r){R[p.title]=r[0];if(p.notes&&r[1])R[p.notes]=r[1]}});
+const RULES=[
+ [/^Par personne \((\d+)\)$/,'На человека ($1)'],
+ [/^Dès (.+)$/,'С $1'],
+ [/^Jusqu’à la fin de journée$/,'До конца дня'],
+ [/^Jusqu’à (.+)$/,'До $1'],
+ [/^jusqu’au (.+)$/,'до $1'],
+ [/^cumul /,'итого '],
+ [/(\d+) pers\./g,'$1 чел.'],
+ [/\/pers\./g,'/чел.'],
+ [/^(.+) billets$/,'$1 билеты'],
+ [/ supplément/g,' доплата'],
+ [/^(\d+) lignes?$/,'$1 поз.'],
+ [/ lei\b/g,' лей'],
+ [/^Taux mis à jour à /,'Курс обновлён в '],
+ [/^Prochain vol : (.+?) → (.+?) \((.+)\)$/,(m,a,b,c)=>'Следующий рейс : '+(R[a]||a)+' → '+(R[b]||b)+' ('+c+')']
+];
+function tp(x){if(R[x])return R[x];let o=x;RULES.forEach(([r,v])=>o=o.replace(r,v));
+  if(o===x){const q=x.match(/^(\S+)\s([\s\S]+)$/);if(q&&R[q[2]])return q[1]+' '+R[q[2]]}return o}
+function tx(s){const q=s.match(/^(\s*)([\s\S]*?)(\s*)$/),m=q[2];if(!m)return s;return q[1]+(R[m]||m.split(' · ').map(tp).join(' · '))+q[3]}
+const tt=s=>LG==='ru'?tx(s):s;
+function tr(root){root=root||document.body;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode&&/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}),ns=[];
+  while(w.nextNode())ns.push(w.currentNode);
+  ns.forEach(n=>{if(n.__fr===undefined)n.__fr=n.nodeValue;const v=LG==='ru'?tx(n.__fr):n.__fr;if(n.nodeValue!==v)n.nodeValue=v});
+  root.querySelectorAll('[placeholder]').forEach(e=>{if(e.__ph===undefined)e.__ph=e.getAttribute('placeholder');e.setAttribute('placeholder',LG==='ru'?tx(e.__ph):e.__ph)})}
+function paintLg(){document.querySelectorAll('#lg button').forEach(b=>b.classList.toggle('on',b.dataset.l===LG))}
+function setLang(l){LG=l==='ru'?'ru':'fr';try{localStorage.setItem('moldavie_lang',LG)}catch(e){}document.documentElement.lang=LG;render();fx()}
+
 if(!items.some(i=>i.id==='p-fp'))items.push({id:'p-fp',type:'cost',base:440.98,extra:45,updatedAt:1});
 if(!items.some(i=>i.id==='p-cfg'))items.push({id:'p-cfg',type:'cfg',people:2,updatedAt:1});
 if(!items.some(i=>i.id==='p-wal'))items.push({id:'p-wal',type:'wallet',cash:185,bank:500.05,updatedAt:1});
@@ -123,24 +200,24 @@ const days=[];for(let d=new Date('2026-12-07T12:00');d<=new Date('2026-12-20T12:
 const today=new Date().toLocaleDateString('sv');let day=days.includes(today)?today:days[0];
 const live=()=>items.filter(i=>!i.deleted),utc=f=>{const[d,t]=f.dep.split(' '),[y,m,da]=d.split('-').map(Number),[h,mi]=t.split(':').map(Number);return Date.UTC(y,m-1,da,h,mi)-f.tz*36e5};
 const flights=()=>live().filter(i=>i.type==='flight').sort((a,b)=>utc(a)-utc(b)),acts=()=>live().filter(i=>i.type==='act');
-const fmt=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-const eur=n=>(n||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+const fmt=d=>new Date(d+'T12:00').toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'});
+const eur=n=>(n||0).toLocaleString(loc(),{style:'currency',currency:'EUR'});
 const num=v=>parseFloat(String(v).replace(',','.'))||0,cfg=()=>items.find(i=>i.id==='p-cfg')||{id:'p-cfg',type:'cfg',people:2},people=()=>Math.max(1,cfg().people||2);
 const fcost=()=>{const c=items.find(i=>i.id==='p-fp')||{base:0,extra:0};return(c.base+c.extra)*(c.pp?people():1)},cost=a=>(a.price||0)*(a.pp?people():1);
 const sm=(all,cs)=>all.filter(a=>cs.includes(a.cat)).reduce((s,a)=>s+cost(a),0),GR=['🛏️','🚗','⛽','🍽️','🎁','🛍️'],S=all=>({h:sm(all,['🛏️']),c:sm(all,['🚗']),f:sm(all,['⛽']),r:sm(all,['🍽️']),s:sm(all,['🎁','🛍️']),a:all.filter(a=>!GR.includes(a.cat)).reduce((s,a)=>s+cost(a),0)}),
 BX={act:['🎟️ Activités',a=>!GR.includes(a.cat),'✨'],h:['🛏️ Hébergement',a=>a.cat==='🛏️','🛏️'],c:['🚗 Location voiture',a=>a.cat==='🚗','🚗'],f:['⛽ Essence',a=>a.cat==='⛽','⛽'],r:['🍽️ Restaurants & nourriture',a=>a.cat==='🍽️','🍽️'],s:['🎁 Souvenirs & shopping',a=>a.cat==='🎁'||a.cat==='🛍️','🎁']};
 const CN={'🛏️':'🛏️ Hébergement','🚗':'🚗 Location voiture','⛽':'⛽ Essence','🚌':'🚌 Transport','🍽️':'🍽️ Restaurants','🏛️':'🏛️ Visites','🍷':'🍷 Caves','🌳':'🌳 Nature','🎁':'🎁 Souvenirs','🛍️':'🛍️ Shopping','✨':'✨ Autre'};
-const fmtS=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
+const fmtS=d=>new Date(d+'T12:00').toLocaleDateString(loc(),{weekday:'short',day:'numeric',month:'short'});
 const link=u=>/^https?:\/\//i.test(u)?u:'https://'+u;
 function save(){try{localStorage.setItem(K,JSON.stringify(items))}catch(e){toast('⚠️ Stockage bloqué')}render();sync()}
 function put(o){const i=items.findIndex(x=>x.id===o.id);i<0?items.push(o):items[i]=o;save()}
-function setS(s){$('#st').textContent={ok:'✓ Synchronisé',offline:'Hors ligne',wait:'…'}[s]}
+function setS(s){$('#st').textContent={ok:'✓ Synchronisé',offline:'Hors ligne',wait:'…'}[s];tr($('#st'))}
 let busy=0,again=0;
 async function sync(){
   if(!navigator.onLine)return setS('offline');
   if(busy){again=1;return}busy=1;setS('wait');
   try{const r=await fetch('/api/sync',{method:'POST',headers:{'Content-Type':'application/json','x-token':localStorage.getItem(T)||''},body:JSON.stringify({items})});
-    if(r.status===401){busy=0;const t=prompt('Code d’accès');if(t){localStorage.setItem(T,t);return sync()}return setS('offline')}
+    if(r.status===401){busy=0;const t=prompt(tt('Code d’accès'));if(t){localStorage.setItem(T,t);return sync()}return setS('offline')}
     if(!r.ok)throw 0;const d=await r.json(),m=new Map(items.map(i=>[i.id,i]));
     d.items.forEach(x=>{const l=m.get(x.id);if(!l||x.updatedAt>l.updatedAt)m.set(x.id,x)});
     items=[...m.values()];try{localStorage.setItem(K,JSON.stringify(items))}catch(e){}
@@ -148,7 +225,8 @@ async function sync(){
   catch(e){setS('offline');setTimeout(sync,20000)}
   busy=0;if(again){again=0;sync()}}
 function setTab(t){tab=t;render();scrollTo(0,0)}
-function cd(){const n=Date.now(),f=flights().find(f=>utc(f)>n);if(!f){$('#cd').innerHTML='<div class="tl"><b>🏠</b><span>Voyage terminé</span></div>';$('#cdl').textContent='';return}
+function cd(){cd0();tr($('#cd'));tr($('#cdl'))}
+function cd0(){const n=Date.now(),f=flights().find(f=>utc(f)>n);if(!f){$('#cd').innerHTML='<div class="tl"><b>🏠</b><span>Voyage terminé</span></div>';$('#cdl').textContent='';return}
   const m=Math.floor((utc(f)-n)/6e4);$('#cd').innerHTML=[[Math.floor(m/1440),'jours'],[Math.floor(m%1440/60),'heures'],[m%60,'min']].map(x=>`<div class="tl"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
   $('#cdl').textContent=`Prochain vol : ${f.fa} → ${f.fb} (${f.co})`}
 const flCard=(f,full)=>`<div class="card bp"><div class="a"><div><div class="code">${f.a}</div><div class="m">${f.fa}</div></div><div class="pl">✈</div><div style="text-align:right"><div class="code">${f.b}</div><div class="m">${f.fb}</div></div></div>
@@ -157,7 +235,7 @@ ${full?`<button class="btn ${f.done?'ok':''}" onclick="chk('${f.id}')">${f.done?
 function setP(v){put({...cfg(),people:Math.max(1,parseInt(v)||1),updatedAt:Date.now()})}
 // Argent de côté (€) + taux de change EUR → leu moldave (MDL)
 let FX=null;try{FX=JSON.parse(localStorage.getItem('moldavie_fx')||'null')}catch(e){}
-const fmtL=n=>Math.round(n||0).toLocaleString('fr-FR')+' lei',dec=x=>String(x||0).replace('.',',');
+const fmtL=n=>Math.round(n||0).toLocaleString(loc())+' lei',dec=x=>String(x||0).replace('.',',');
 const wal=()=>items.find(i=>i.id==='p-wal')||{id:'p-wal',type:'wallet',cash:0,bank:0};
 function setW(k,v){put({...wal(),[k]:num(v),updatedAt:Date.now()})}
 function walletCard(){const w=wal();return`<div class="card"><div class="gs" style="margin:0 0 4px">💶 Argent de côté</div>
@@ -165,7 +243,7 @@ function walletCard(){const w=wal();return`<div class="card"><div class="gs" sty
   <div class="row2" style="margin-top:12px"><span>Total disponible</span><b>${eur((w.cash||0)+(w.bank||0))}</b></div>
   <div id="fx" class="m" style="margin-top:6px"></div></div>`}
 function paintFx(){const e=$('#fx');if(!e)return;const w=wal(),t=(w.cash||0)+(w.bank||0);
-  e.innerHTML=FX?`<div class="row2"><span>Taux de change</span><b>1 € = ${FX.r.toLocaleString('fr-FR',{maximumFractionDigits:4})} lei</b></div><div class="row2"><span>💵 Cash</span><b>${fmtL(w.cash*FX.r)}</b></div><div class="row2"><span>🏦 Revolut</span><b>${fmtL(w.bank*FX.r)}</b></div><div class="row2"><span>Total en lei</span><b>${fmtL(t*FX.r)}</b></div><div class="m" style="margin-top:6px;font-size:.72rem">Taux mis à jour à ${new Date(FX.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}${FX.off?' · hors ligne, dernier taux connu':''}</div>`:'<div class="m">Chargement du taux de change…</div>'}
+  e.innerHTML=FX?`<div class="row2"><span>Taux de change</span><b>1 € = ${FX.r.toLocaleString(loc(),{maximumFractionDigits:4})} lei</b></div><div class="row2"><span>💵 Cash</span><b>${fmtL(w.cash*FX.r)}</b></div><div class="row2"><span>🏦 Revolut</span><b>${fmtL(w.bank*FX.r)}</b></div><div class="row2"><span>Total en lei</span><b>${fmtL(t*FX.r)}</b></div><div class="m" style="margin-top:6px;font-size:.72rem">Taux mis à jour à ${new Date(FX.t).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'})}${FX.off?' · hors ligne, dernier taux connu':''}</div>`:'<div class="m">Chargement du taux de change…</div>';tr(e)}
 async function fx(){try{let r;
     try{const j=await(await fetch('https://open.er-api.com/v6/latest/EUR',{cache:'no-store'})).json();r=j.rates.MDL}
     catch(e){const j=await(await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json')).json();r=j.eur.mdl}
@@ -198,7 +276,7 @@ function render(){
     +`<p class="m" style="text-align:center">Résumés d’après <a href="${WV}" target="_blank" rel="noopener">Wikivoyage</a> (CC BY-SA). Infos à vérifier avant le départ.</p>`}
   else{
     const all=acts(),dt=all.filter(a=>a.date<=day&&(a.end||a.date)>=day),k=a=>day===a.date?(a.time||'99:99'):'',tot=all.reduce((s,a)=>s+cost(a),0)+fcost(),Z=S(all),hint=v=>v?'':'<span style="display:block;font-size:.7rem;font-weight:400;opacity:.75">Touche pour saisir</span>';
-    h+=`<div class="chips">${days.map(d=>{const dd=new Date(d+'T12:00'),has=all.some(a=>a.date<=d&&(a.end||a.date)>=d)||flights().some(f=>f.dep.startsWith(d));return`<button class="chip ${d===day?'on':''} ${has?'dot':''}" onclick="day='${d}';render()">${dd.toLocaleDateString('fr-FR',{weekday:'short'})}<b>${dd.getDate()}</b></button>`}).join('')}</div>
+    h+=`<div class="chips">${days.map(d=>{const dd=new Date(d+'T12:00'),has=all.some(a=>a.date<=d&&(a.end||a.date)>=d)||flights().some(f=>f.dep.startsWith(d));return`<button class="chip ${d===day?'on':''} ${has?'dot':''}" onclick="day='${d}';render()">${dd.toLocaleDateString(loc(),{weekday:'short'})}<b>${dd.getDate()}</b></button>`}).join('')}</div>
     <div class="sum"><div class="m" onclick="showBox('day')">Ce jour<b>${eur(dt.filter(a=>a.date===day).reduce((s,a)=>s+cost(a),0))}</b></div><div class="m" onclick="showBox('act')">🎟️ Activités<b>${eur(Z.a)}</b></div><div class="m" onclick="showBox('h')">🛏️ Hébergement<b>${eur(Z.h)}</b></div><div class="m" onclick="showBox('c')">🚗 Location voiture<b>${eur(Z.c)}</b></div><div class="m" onclick="showBox('f')">⛽ Essence<b>${eur(Z.f)}</b></div><div class="m" onclick="showBox('r')">🍽️ Restaurants<b>${eur(Z.r)}</b></div><div class="m" onclick="showBox('s')">🎁 Souvenirs<b>${eur(Z.s)}</b></div><div class="m" onclick="showBox('fl')">✈️ Billets d’avion<b style="color:var(--b)">${eur(fcost())}</b></div><div class="m" style="background:color-mix(in srgb,var(--r) 14%,var(--c))" onclick="showBox('tot')">Total cumulé<b>${eur(tot)}</b></div><div class="m" style="background:color-mix(in srgb,var(--b) 16%,var(--c))" onclick="showBox('pp')">Par personne<b style="color:var(--b)">${eur(tot/people())}</b></div></div>
     <div class="gs" style="margin-top:0;text-transform:capitalize">${fmt(day)}</div>`;
     flights().filter(f=>f.dep.startsWith(day)).forEach(f=>h+=flCard(f,0));
@@ -207,13 +285,13 @@ function render(){
       ${a.addr?`<a class="tag" onclick="event.stopPropagation()" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.addr)}">📍 ${esc(a.addr)}</a>`:''}
       ${a.url?`<a class="tag" onclick="event.stopPropagation()" target="_blank" rel="noopener" href="${esc(link(a.url))}">🔗 Site web</a>`:''}${a.notes?`<div class="m" style="margin-top:6px">${esc(a.notes)}</div>`:''}</div></div>`);
     if(!dt.length)h+=`<div class="card m" style="text-align:center">Rien de prévu ce jour-là.<br>Appuie sur + ou pioche une idée dans le Guide 🧭</div>`}
-  $('#main').innerHTML=h;paintFx()}
+  $('#main').innerHTML=h;paintFx();paintLg();tr()}
 const TY=[['🛏️','Hôtel'],['🚗','Location'],['⛽','Essence'],['🚌','Transport'],['🍽️','Resto'],['🏛️','Visite'],['🍷','Cave'],['🌳','Nature'],['🎁','Souvenir'],['🛍️','Shopping'],['✨','Autre']];
 $('#tiles').innerHTML=TY.map(t=>`<button type="button" class="tile" data-c="${t[0]}" onclick="tc('${t[0]}')"><span>${t[0]}</span>${t[1]}</button>`).join('');
 const LB={'🛏️':['Arrivée','Heure d’arrivée','Départ','Heure de départ'],'🚗':['Retrait','Heure de retrait','Retour','Heure de retour']},LD=['Date','Heure','Jusqu’au','Heure de fin'];
 function tc(c){$('#fc').value=c;document.querySelectorAll('.tile').forEach(b=>b.classList.toggle('on',b.dataset.c===c));
-  const l=LB[c]||LD;['l1','l2','l3','l4'].forEach((id,i)=>$('#'+id).textContent=l[i]);$('#multi').style.display=(LB[c]||$('#fe').value)?'':'none'}
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)}
+  const l=LB[c]||LD;['l1','l2','l3','l4'].forEach((id,i)=>$('#'+id).textContent=l[i]);$('#multi').style.display=(LB[c]||$('#fe').value)?'':'none';tr($('#sh'))}
+function toast(m){const t=$('#toast');t.textContent=LG==='ru'?(TO[m]||tx(m)):m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)}
 function openF(id,p){const a=id?items.find(i=>i.id===id):(p||{});$('#dh').textContent=id?'Modifier':'Nouvelle activité';
   $('#fid').value=id||'';$('#ft').value=a.title||'';$('#fd').value=a.date||day;$('#fh').value=a.time||'';$('#fe').value=a.end||'';$('#fz').value=a.etime||'';
   $('#fp').value=a.price?String(a.price).replace('.',','):'';$('#fm').value=a.pp?'1':'0';$('#fu').value=a.url||'';$('#fa').value=a.addr||'';$('#fn').value=a.notes||'';
@@ -233,7 +311,7 @@ function showBox(k){
   <div class="row" style="margin:12px 0"><div><div class="m">Total</div><div class="big2">${eur(sum)}</div></div><div style="text-align:right"><div class="m">Par personne (${n})</div><div class="big2" style="color:var(--b)">${eur(sum/n)}</div></div></div>
   <div class="gs" style="margin:6px 0 0">Historique</div>`+(L.length?L.map(x=>{run+=x.v;return`<div class="row2" onclick="${x.id==='fl'?"closeD();setTab('budget')":"closeD();openF('"+x.id+"')"}"><div><div>${esc(x.t)}</div><div class="m">${fmtS(x.d)}${x.n?' · '+esc(x.n):''}</div></div><div style="text-align:right"><b>${eur(pp?x.v/n:x.v)}</b><div class="m">cumul ${eur(pp?run/n:run)}</div></div></div>`}).join(''):'<div class="row2 m" style="justify-content:center">Rien pour l’instant.</div>');
   $('#dtadd').style.display=add?'':'none';$('#dtadd').onclick=()=>{closeD();openF('',add)};
-  $('#dt').classList.add('open');document.body.style.overflow='hidden'}
+  tr($('#dt'));$('#dt').classList.add('open');document.body.style.overflow='hidden'}
 function boxEdit(k){const l=acts();
   if(k==='c'){const x=l.find(a=>a.id==='p-c1')||l.find(a=>a.cat==='🚗'&&a.end);return x?openF(x.id):openF('',{cat:'🚗',title:'Location de voiture',date:'2026-12-10',end:'2026-12-17'})}
   const x=l.find(a=>a.cat==='⛽');x?openF(x.id):openF('',{cat:'⛽',title:'Essence',date:'2026-12-10'})}
@@ -242,7 +320,7 @@ function saveF(e){e.preventDefault();const d=$('#fd').value,en=$('#fe').value,t=
   if(!t||!d)return toast('Titre et date requis');if(en&&en<d)return toast('La fin est avant le début');
   const o={id:$('#fid').value||'a'+Date.now().toString(36),type:'act',title:t,cat:$('#fc').value,date:d,time:$('#fh').value,end:en,etime:$('#fz').value,price:num($('#fp').value),pp:$('#fm').value==='1',url:$('#fu').value.trim(),addr:$('#fa').value.trim(),notes:$('#fn').value.trim(),updatedAt:Date.now()};
   if(days.includes(d))day=d;tab='agenda';closeF();put(o);toast('✓ Enregistré')}
-function delF(){if(!confirm('Supprimer cet élément ?'))return;const a=items.find(i=>i.id===$('#fid').value);closeF();put({...a,deleted:true,updatedAt:Date.now()});toast('Supprimé')}
+function delF(){if(!confirm(tt('Supprimer cet élément ?')))return;const a=items.find(i=>i.id===$('#fid').value);closeF();put({...a,deleted:true,updatedAt:Date.now()});toast('Supprimé')}
 addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});addEventListener('offline',()=>setS('offline'));setInterval(cd,6e4);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js');
 render();sync();fx();
