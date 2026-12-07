@@ -57,7 +57,8 @@ input,textarea,select{width:100%;padding:11px;border:1px solid var(--l);border-r
 .sum div[onclick]{cursor:pointer;position:relative}.sum div[onclick]:after{content:"›";position:absolute;right:12px;top:6px;font-size:1.3rem;opacity:.45}
 .row2[onclick]{cursor:pointer}
 #lg{display:flex;gap:4px}#lg button{border:0;font-size:.7rem;font-weight:800;padding:5px 10px;border-radius:99px;background:#ffffff26;color:#fff}#lg button.on{background:#fff;color:#0b1f4d}
-#bmap{height:330px;width:100%;border-radius:20px;overflow:hidden;box-shadow:var(--sh);margin-bottom:12px;z-index:1}
+#bmap{height:360px;width:100%;border-radius:20px;overflow:hidden;box-shadow:var(--sh);margin-bottom:12px;z-index:1;background:#1e293b}
+@media(prefers-color-scheme:dark){#bmap .leaflet-tile-pane{filter:invert(100%) hue-rotate(180deg) brightness(94%) contrast(92%)}}
 .bpin{background:var(--y);color:#0b1f4d;font-weight:800;font-size:12px;border:2px solid #0b1f4d;border-radius:50%;display:flex!important;align-items:center;justify-content:center;box-shadow:0 2px 8px #0008}
 .bstep{cursor:pointer;border:2px solid transparent;transition:.15s}.bstep.on{border-color:var(--b)}
 .bnum{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--y);color:#0b1f4d;font-weight:800;font-size:.78rem;margin-right:6px;flex-shrink:0}
@@ -112,10 +113,12 @@ const INFO=[['💶','Monnaie','Leu moldave (MDL). Cartes acceptées en ville, ga
 let items=JSON.parse(localStorage.getItem(K)||'null')||SEED.slice(),tab='agenda';
 const PLAN=[
 {id:'p-b1',cat:'🚌',title:'Train S9 : BER → S Ostbahnhof',date:'2026-12-07',time:'23:59',price:25.80,addr:'Flughafen BER, Berlin',notes:'Départ 23h59 (ou 00h39) · 40 min direct · Pass 24h Berlin ABC (12,90 €/pers.)'},
-{id:'p-b2',cat:'🏛️',title:'East Side Gallery (Mur de Berlin)',date:'2026-12-08',time:'00:40',addr:'Mühlenstraße, Berlin',notes:'20 min à pied (1,4 km) le long du mur peint jusqu’au pont Oberbaumbrücke'},
-{id:'p-b3',cat:'🏛️',title:'Oberbaumbrücke → KitKatClub & Tresor',date:'2026-12-08',time:'01:05',addr:'Köpenicker Straße 70, Berlin',notes:'Traversée du pont illuminé puis passage devant KitKatClub (n°76) et Tresor (n°70)'},
-{id:'p-b4',cat:'🏛️',title:'Berliner Dom & Porte de Brandebourg',date:'2026-12-08',time:'01:50',addr:'Pariser Platz, Berlin',notes:'Cathédrale illuminée sur l’Île aux Musées puis remontée d’Unter den Linden jusqu’à la Porte de Brandebourg et le Reichstag'},
-{id:'p-b5',cat:'🍽️',title:'Mein Haus am See (Bar berlinois)',date:'2026-12-08',time:'02:45',addr:'Brunnenstraße 197, Berlin',notes:'Pause au chaud dans un bar typique ouvert jusqu’à 06h00 (cafés, verres, ambiance détendue)'},
+{id:'p-b2',cat:'🏛️',title:'East Side Gallery (Mur de Berlin)',date:'2026-12-08',time:'00:40',addr:'Mühlenstraße, Berlin',notes:'18 min à pied (1,4 km) le long du mur peint jusqu’au pont Oberbaumbrücke'},
+{id:'p-b7',cat:'🍽️',title:'Kebab nocturne : Bistro Bagdad',date:'2026-12-08',time:'01:05',addr:'Schlesische Straße 2, 10997 Berlin',notes:'Juste au bout du pont Oberbaumbrücke (Kreuzberg) · döner kebab iconique de nuit'},
+{id:'p-b3',cat:'🏛️',title:'KitKatClub & Tresor',date:'2026-12-08',time:'01:30',addr:'Köpenicker Straße 70, Berlin',notes:'Passage devant les deux clubs techno mythiques (n°76 et n°70), ouverts cette nuit'},
+{id:'p-b4',cat:'🏛️',title:'Berliner Dom & Porte de Brandebourg',date:'2026-12-08',time:'02:00',addr:'Pariser Platz, Berlin',notes:'Cathédrale illuminée sur l’Île aux Musées puis remontée d’Unter den Linden jusqu’à la Porte de Brandebourg'},
+{id:'p-b8',cat:'🍽️',title:'Bière au Zosch (Bar iconique de Mitte)',date:'2026-12-08',time:'02:45',addr:'Tucholskystraße 30, 10117 Berlin',notes:'Bar berlinois emblématique des années 90 pour boire une bière pression à prix doux'},
+{id:'p-b5',cat:'🍽️',title:'Mein Haus am See (Bar de nuit jusqu’à 06h)',date:'2026-12-08',time:'03:45',addr:'Brunnenstraße 197, Berlin',notes:'Pause au chaud dans un bar berlinois iconique ouvert jusqu’à 06h00 (bières, cafés, ambiance détendue)'},
 {id:'p-b6',cat:'🚌',title:'Train S9 : Alexanderplatz → Aéroport BER',date:'2026-12-08',time:'06:53',addr:'S+U Alexanderplatz Bhf, Berlin',notes:'Départ 06h53 (ou 07h13) · 43 min direct · arrivée BER ~07h40 (inclus dans Pass 24h ABC)'},
 {id:'p-h1',cat:'🛏️',title:'Aparthotel Bulevardul Moscova',date:'2026-12-08',time:'15:00',end:'2026-12-10',etime:'11:00',addr:'Bulevardul Moscova 15/1, 2068 Chișinău, Moldavie',price:51,notes:'2 adultes · 2 nuits · arrivée 15:00–23:00 · départ avant 11:00 · réservation confirmée · annulation gratuite'},
 {id:'p-h2',cat:'🛏️',title:'Aparthotel Bulevardul Moscova (Studio Familial)',date:'2026-12-17',time:'15:00',end:'2026-12-19',etime:'11:00',addr:'Bulevardul Moscova 15/1, 2068 Chișinău, Moldavie',price:82,notes:'2 adultes · 2 nuits · ≈ 1 647 MDL payés sur place · annulation gratuite jusqu’au 15/12 à 23:59 · tél. +373 691 31 024'},
@@ -131,13 +134,14 @@ PLAN.forEach(p=>{if(!items.some(i=>i.id===p.id))items.push(p)});
 
 const BERLIN_STEPS=[
 {n:1,t:'Aéroport BER (Terminal 1)',h:'23:59 (ou 00:39)',c:[52.3649,13.5010],m:'train',dur:'40 min · Train S9 direct',dist:'Pass 24h ABC',a:'Flughafen BER, Berlin',d:'Départ gare souterraine Flughafen BER direction Spandau avec Pass 24h ABC (12,90 €/pers.).'},
-{n:2,t:'S Ostbahnhof → East Side Gallery',h:'00:40 – 01:05',c:[52.5104,13.4347],m:'walk',dur:'20 min à pied',dist:'1,4 km',a:'Mühlenstraße, Berlin',d:'Sortie face au Mur de Berlin peint. Longer Mühlenstraße jusqu’au pont Oberbaumbrücke.'},
-{n:3,t:'Pont Oberbaumbrücke',h:'01:05 – 01:20',c:[52.5018,13.4455],m:'walk',dur:'15 min à pied',dist:'1,1 km',a:'Oberbaumbrücke, Berlin',d:'Traverser le pont en briques rouges illuminé puis remonter Köpenicker Straße.'},
-{n:4,t:'KitKatClub & Tresor',h:'01:20 – 01:50',c:[52.5111,13.4197],m:'walk',dur:'22 min à pied',dist:'1,7 km',a:'Köpenicker Straße 70, Berlin',d:'Passage devant les deux clubs techno mythiques (n°76 et n°70), ouverts cette nuit.'},
-{n:5,t:'Berliner Dom (Île aux Musées)',h:'01:50 – 02:10',c:[52.5190,13.4011],m:'walk',dur:'18 min à pied',dist:'1,4 km',a:'Am Lustgarten, Berlin',d:'Cathédrale illuminée la nuit, puis remontée directe sur l’avenue Unter den Linden.'},
-{n:6,t:'Porte de Brandebourg & Reichstag',h:'02:10 – 02:45',c:[52.5163,13.3777],m:'walk',dur:'25 min à pied (ou U-Bahn)',dist:'2,0 km',a:'Pariser Platz, Berlin',d:'Monuments éclairés et très calmes. Direction Rosenthaler Platz ensuite.'},
-{n:7,t:'Mein Haus am See (Bar typique)',h:'02:45 – 06:30',c:[52.5298,13.4012],m:'walk',dur:'15 min à pied',dist:'1,2 km',a:'Brunnenstraße 197, Berlin',d:'Pause au chaud dans un bar berlinois emblématique ouvert jusqu’à 06h00.'},
-{n:8,t:'S+U Alexanderplatz → Retour BER',h:'06:53 (ou 07:13)',c:[52.5219,13.4132],m:'train',dur:'43 min · Train S9 direct',dist:'Arrivée BER ~07h40',a:'S+U Alexanderplatz Bhf, Berlin',d:'Train S9 direct jusqu’à l’aéroport BER (plus de 3h30 avant le vol LOT de 11h25).'}
+{n:2,t:'S Ostbahnhof → East Side Gallery',h:'00:40 – 01:05',c:[52.5104,13.4347],m:'walk',dur:'18 min à pied',dist:'1,4 km',a:'Mühlenstraße, Berlin',d:'Sortie face au Mur de Berlin peint. Longer Mühlenstraße jusqu’au pont Oberbaumbrücke.'},
+{n:3,t:'🥙 Kebab : Bistro Bagdad (Oberbaumbrücke)',h:'01:05 – 01:30',c:[52.5011,13.4422],m:'walk',dur:'22 min à pied ensuite',dist:'1,8 km',a:'Schlesische Straße 2, 10997 Berlin',d:'Traverser le pont illuminé : kebabier mythique de Kreuzberg juste au bout du pont, ouvert tard la nuit.'},
+{n:4,t:'KitKatClub & Tresor',h:'01:30 – 02:00',c:[52.5111,13.4197],m:'walk',dur:'20 min à pied',dist:'1,7 km',a:'Köpenicker Straße 70, Berlin',d:'Remontée de Köpenicker Straße devant les deux clubs techno légendaires (n°76 et n°70).'},
+{n:5,t:'Berliner Dom (Île aux Musées)',h:'02:00 – 02:20',c:[52.5190,13.4011],m:'walk',dur:'22 min à pied',dist:'1,8 km',a:'Am Lustgarten, Berlin',d:'Cathédrale illuminée la nuit, puis remontée directe sur l’avenue Unter den Linden.'},
+{n:6,t:'Porte de Brandebourg & Reichstag',h:'02:20 – 02:45',c:[52.5163,13.3777],m:'walk',dur:'20 min à pied',dist:'1,6 km',a:'Pariser Platz, Berlin',d:'Monuments éclairés et très calmes. Direction Tucholskystraße (Mitte) ensuite.'},
+{n:7,t:'🍺 Bière : Zosch (Bar iconique Mitte)',h:'02:45 – 03:45',c:[52.5256,13.3936],m:'walk',dur:'10 min à pied',dist:'0,8 km',a:'Tucholskystraße 30, 10117 Berlin',d:'Bar berlinois emblématique des années 90 : vraie ambiance locale, bière pression pas chère.'},
+{n:8,t:'☕ Mein Haus am See (Ouvert jusqu’à 06h)',h:'03:45 – 06:30',c:[52.5298,13.4012],m:'walk',dur:'15 min à pied',dist:'1,2 km',a:'Brunnenstraße 197, 10119 Berlin',d:'Bar-café rétro mythique de Rosenthaler Platz ouvert jusqu’à 06h00 pour finir la nuit au chaud.'},
+{n:9,t:'S+U Alexanderplatz → Retour BER',h:'06:53 (ou 07:13)',c:[52.5219,13.4132],m:'train',dur:'43 min · Train S9 direct',dist:'Arrivée BER ~07h40',a:'S+U Alexanderplatz Bhf, Berlin',d:'Train S9 direct jusqu’à l’aéroport BER (plus de 3h30 avant le vol LOT de 11h25).'}
 ];
 
 // ===== Langue FR / RU : dictionnaire + moteur =====
@@ -170,17 +174,19 @@ const GRU=[['Крикова','Подземные винные погреба у 
 ['Центральный рынок (Piața Centrală)','Сыры, плэчинты (слоёные пироги), простая и недорогая еда. Рядом недорогие хостелы.'],
 ['Районные пекарни','Простая и очень вкусная выпечка и утренний кофе повсюду в городе.']];
 const IRU=[['Валюта','Молдавский лей (MDL). Карты принимают в городе, но держите немного наличных для рынков и экскурсий.'],
-['Аэропорт','Кишинёв (RMO) — единственный международный аэропорт. Wizz Air, HiSky и Fly One летают в несколько городов. Яссы (Roumanie) — соседний аэропорт.'],
+['Аэропорт','Кишинёв (RMO) — единственный международный аэропорт. Wizz Air, HiSky и Fly One летают в несколько городов. Яссы (Румыния) — соседний аэропорт.'],
 ['Транспорт','Один железнодорожный вокзал (Gara Centrală, поезда в Румынию и Украину). Автовокзалы для поездок по стране.'],
 ['Декабрь','Холодная зима: возьмите тёплое пальто, перчатки, шапку и непромокаемую обувь.'],
 ['Розетки','230 В, европейские розетки (тип C/F), как во Франции.'],
 ['Въезд','Проверьте условия въезда и рекомендации для путешественников на сайте МИД. Не ездите в Приднестровье, не узнав заранее.']];
 const PR={
 'p-b1':['Поезд S9 : BER → S Ostbahnhof','Отправление 23:59 (или 00:39) · 40 мин без пересадок · проездной 24ч ABC (12,90 €/чел.)'],
-'p-b2':['East Side Gallery (Берлинская стена)','20 мин пешком (1,4 км) вдоль расписанной стены до моста Обербаумбрюкке'],
-'p-b3':['Обербаумбрюкке → KitKatClub и Tresor','Переход через мост, затем мимо клубов KitKatClub (д. 76) и Tresor (д. 70)'],
-'p-b4':['Берлинский собор и Бранденбургские ворота','Подсвеченный собор на Музейном острове, затем по Унтер-ден-Линден до Бранденбургских ворот и Рейхстага'],
-'p-b5':['Mein Haus am See (Берлинский бар)','Отдых в тепле в колоритном баре, открытом до 06:00 (кофе, напитки, спокойная атмосфера)'],
+'p-b2':['East Side Gallery (Берлинская стена)','18 мин пешком (1,4 км) вдоль расписанной стены до моста Обербаумбрюкке'],
+'p-b7':['Ночной кебаб : Bistro Bagdad','Сразу за мостом Обербаумбрюкке (Кройцберг) · культовый ночной дёнер-кебаб'],
+'p-b3':['KitKatClub и Tresor','Прогулка по Кёпеникер-штрассе мимо культовых техно-клубов (д. 76 и д. 70)'],
+'p-b4':['Берлинский собор и Бранденбургские ворота','Подсвеченный собор на Музейном острове, затем по Унтер-ден-Линден до Бранденбургских ворот'],
+'p-b8':['Пиво в Zosch (культовый бар Митте)','Атмосферный берлинский бар 90-х с разливным пивом по отличной цене'],
+'p-b5':['Mein Haus am See (ночной бар до 06:00)','Отдых в тепле в знаменитом берлинском баре, открытом до 06:00'],
 'p-b6':['Поезд S9 : Александерплац → Аэропорт BER','Отправление 06:53 (или 07:13) · 43 мин без пересадок · прибытие в BER ~07:40'],
 'p-h1':['Апарт-отель Bulevardul Moscova','2 взрослых · 2 ночи · заезд 15:00–23:00 · выезд до 11:00 · бронь подтверждена · бесплатная отмена'],
 'p-h2':['Апарт-отель Bulevardul Moscova (семейная студия)','2 взрослых · 2 ночи · ≈ 1 647 MDL оплата на месте · бесплатная отмена до 15/12 23:59 · тел. +373 691 31 024'],
@@ -288,17 +294,18 @@ function initBMap(){
   if(BMAP){try{BMAP.remove()}catch(e){}BMAP=null}
   BMK=[];
   BMAP=L.map(el,{zoomControl:true}).setView([52.515,13.41],13);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OSM © CARTO',maxZoom:19}).addTo(BMAP);
-  const wCoords=BERLIN_STEPS.slice(1,8).map(s=>s.c);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19}).addTo(BMAP);
+  const wCoords=BERLIN_STEPS.slice(1,9).map(s=>s.c);
   L.polyline([BERLIN_STEPS[0].c,BERLIN_STEPS[1].c],{color:'#38bdf8',weight:3,dashArray:'8,8',opacity:.85}).addTo(BMAP);
   L.polyline(wCoords,{color:'#ffc928',weight:4,opacity:.95}).addTo(BMAP);
-  L.polyline([BERLIN_STEPS[7].c,BERLIN_STEPS[0].c],{color:'#38bdf8',weight:3,dashArray:'8,8',opacity:.85}).addTo(BMAP);
+  L.polyline([BERLIN_STEPS[8].c,BERLIN_STEPS[0].c],{color:'#38bdf8',weight:3,dashArray:'8,8',opacity:.85}).addTo(BMAP);
   BERLIN_STEPS.forEach((s,i)=>{
     const ic=L.divIcon({className:'bpin',html:s.n,iconSize:[26,26],iconAnchor:[13,13]});
     const mk=L.marker(s.c,{icon:ic}).addTo(BMAP).bindPopup(`<b>${s.n}. ${esc(s.t)}</b><br>${esc(s.h)}<br><small>${esc(s.d)}</small>`);
     BMK.push(mk);
   });
   BMAP.fitBounds(L.latLngBounds(wCoords),{padding:[26,26]});
+  setTimeout(()=>{if(BMAP)BMAP.invalidateSize()},150);
 }
 function focusBStep(i){
   document.querySelectorAll('.bstep').forEach((el,idx)=>el.classList.toggle('on',idx===i));
@@ -316,7 +323,7 @@ function render(){
     h+=`<div class="card m">⚠️ Correspondances à Sofia et Barcelone : billets séparés (7 h 30 d’attente à Sofia, nuit à l’aéroport de Barcelone). Horaires en heure locale.</div>`}
   else if(tab==='berlin'){
     h+=`<div class="card"><div class="row"><div><div class="big" style="font-size:1.05rem">🇩🇪 Escale nuit Berlin (7 → 8 déc.)</div><div class="m">Arrivée BER 23h10 · Départ BER 11h25</div></div><button class="btn pri" onclick="day='2026-12-08';setTab('agenda')">Voir dans l’Agenda</button></div></div>
-    <div class="sum"><div class="m">Marche totale<b>~1h40 · 6,8 km</b></div><div class="m">Train S9 (aller + retour)<b style="color:var(--b)">40 min × 2</b></div><div class="m">Pass 24h Berlin ABC (2 pers.)<b>25,80 €</b></div><div class="m">Retour aéroport BER<b style="color:#1a8f4a">~07h40</b></div></div>
+    <div class="sum"><div class="m">Marche totale<b>~2h05 · 10,1 km</b></div><div class="m">Train S9 (aller + retour)<b style="color:var(--b)">40 min × 2</b></div><div class="m">Pass 24h Berlin ABC (2 pers.)<b>25,80 €</b></div><div class="m">Retour aéroport BER<b style="color:#1a8f4a">~07h40</b></div></div>
     <div id="bmap"></div>
     <div class="gs" style="margin-top:4px">Étapes & temps de trajet</div>`
     +BERLIN_STEPS.map((s,i)=>`<div class="card bstep" onclick="focusBStep(${i})"><div class="row"><div style="display:flex;align-items:center"><span class="bnum">${s.n}</span><span class="big">${esc(s.t)}</span></div><span class="pr" style="font-size:.82rem">${esc(s.h)}</span></div>
