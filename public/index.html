@@ -2,6 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1f4d"><link rel="manifest" href="/manifest.json"><title>Voyage Moldavie</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{--bg:#f3f4f9;--c:#fff;--t:#161a2b;--m:#69708a;--b:#1d4fd7;--y:#ffc928;--r:#d6203f;--l:#e5e8f2;--sh:0 6px 20px #1a265a14}
 @media(prefers-color-scheme:dark){:root{--bg:#0b0e18;--c:#151a2a;--t:#eef1fa;--m:#98a0ba;--l:#242b42;--b:#7ea2ff;--sh:0 6px 20px #0006}}
@@ -33,10 +34,10 @@ a{color:var(--b)}
 button,input,textarea,select{font:inherit;color:inherit}
 .btn{border:0;background:var(--bg);border-radius:12px;padding:8px 14px;font-weight:600}.btn.ok{background:#1a8f4a;color:#fff}.btn.pri{background:var(--b);color:#fff}
 .gs{font-size:1.05rem;font-weight:800;margin:18px 4px 8px}
-nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;background:var(--c);border-radius:22px;box-shadow:0 8px 30px #0003;max-width:696px;margin:0 auto;padding:6px}
-nav button{flex:1;border:0;background:none;padding:9px 0;border-radius:16px;font-size:.72rem;font-weight:700;color:var(--m)}nav button span{display:block;font-size:1.25rem}
+nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;background:var(--c);border-radius:22px;box-shadow:0 8px 30px #0003;max-width:696px;margin:0 auto;padding:6px;z-index:40}
+nav button{flex:1;border:0;background:none;padding:9px 0;border-radius:16px;font-size:.68rem;font-weight:700;color:var(--m)}nav button span{display:block;font-size:1.25rem}
 nav button.on{background:color-mix(in srgb,var(--b) 15%,transparent);color:var(--b)}
-#fab{position:fixed;right:20px;bottom:calc(96px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:20px;border:0;background:var(--r);color:#fff;font-size:2rem;box-shadow:0 8px 20px #d6203f66}
+#fab{position:fixed;right:20px;bottom:calc(96px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:20px;border:0;background:var(--r);color:#fff;font-size:2rem;box-shadow:0 8px 20px #d6203f66;z-index:40}
 dialog{border:0;border-radius:24px;padding:18px;width:min(94vw,460px);background:var(--c);color:var(--t)}dialog::backdrop{background:#000a}
 dialog h2{margin:0 0 4px;font-size:1.15rem}
 label{display:block;font-size:.76rem;color:var(--m);margin-top:10px;font-weight:600}
@@ -56,11 +57,15 @@ input,textarea,select{width:100%;padding:11px;border:1px solid var(--l);border-r
 .sum div[onclick]{cursor:pointer;position:relative}.sum div[onclick]:after{content:"›";position:absolute;right:12px;top:6px;font-size:1.3rem;opacity:.45}
 .row2[onclick]{cursor:pointer}
 #lg{display:flex;gap:4px}#lg button{border:0;font-size:.7rem;font-weight:800;padding:5px 10px;border-radius:99px;background:#ffffff26;color:#fff}#lg button.on{background:#fff;color:#0b1f4d}
+#bmap{height:330px;width:100%;border-radius:20px;overflow:hidden;box-shadow:var(--sh);margin-bottom:12px;z-index:1}
+.bpin{background:var(--y);color:#0b1f4d;font-weight:800;font-size:12px;border:2px solid #0b1f4d;border-radius:50%;display:flex!important;align-items:center;justify-content:center;box-shadow:0 2px 8px #0008}
+.bstep{cursor:pointer;border:2px solid transparent;transition:.15s}.bstep.on{border-color:var(--b)}
+.bnum{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--y);color:#0b1f4d;font-weight:800;font-size:.78rem;margin-right:6px;flex-shrink:0}
 </style></head><body>
 <div class="hero"><div class="top"><h1>🇲🇩 Moldavie<small>Décembre 2026</small></h1><div style="display:flex;gap:8px;align-items:center"><span id="lg"><button type="button" data-l="fr" onclick="setLang('fr')">FR</button><button type="button" data-l="ru" onclick="setLang('ru')">RU</button></span><span id="st"></span></div></div><div id="cd"></div><div id="cdl"></div></div>
 <main id="main"></main>
 <button id="fab" onclick="openF()" aria-label="Ajouter">+</button>
-<nav><button id="t-agenda" onclick="setTab('agenda')"><span>📅</span>Agenda</button><button id="t-vols" onclick="setTab('vols')"><span>✈️</span>Vols</button><button id="t-budget" onclick="setTab('budget')"><span>💰</span>Budget</button><button id="t-guide" onclick="setTab('guide')"><span>🧭</span>Guide</button></nav>
+<nav><button id="t-agenda" onclick="setTab('agenda')"><span>📅</span>Agenda</button><button id="t-vols" onclick="setTab('vols')"><span>✈️</span>Vols</button><button id="t-berlin" onclick="setTab('berlin')"><span>🗺️</span>Berlin</button><button id="t-budget" onclick="setTab('budget')"><span>💰</span>Budget</button><button id="t-guide" onclick="setTab('guide')"><span>🧭</span>Guide</button></nav>
 <div id="toast"></div>
 <div id="dt" class="sh" onclick="if(event.target===this)closeD()"><div class="pn"><div id="dtb"></div><div class="ft"><button type="button" class="btn" onclick="closeD()">Fermer</button><button type="button" class="btn pri" id="dtadd" style="flex:1">+ Ajouter</button></div></div></div>
 <div id="sh" class="sh" onclick="if(event.target===this)closeF()"><form class="pn" onsubmit="saveF(event)">
@@ -76,10 +81,11 @@ input,textarea,select{width:100%;padding:11px;border:1px solid var(--l);border-r
 <label>Notes</label><textarea id="fn" rows="2"></textarea>
 <div class="ft"><button type="button" class="btn" id="fdel" onclick="delF()" style="color:var(--r)">Supprimer</button><button class="btn pri" style="flex:1">Enregistrer</button></div>
 </form></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const K='moldavie_items',T='moldavie_token',$=s=>document.querySelector(s),dlg=$('#dlg');
 let LG=localStorage.getItem('moldavie_lang')==='ru'?'ru':'fr';const loc=()=>LG==='ru'?'ru-RU':'fr-FR';
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&','<':'<','>':'>','"':'"'}[c]));
 const SEED=[['f1','BOD','BER','Bordeaux','Berlin','2026-12-07 21:10','2026-12-07 23:10','easyJet U2 5154',1],
 ['f2','BER','WAW','Berlin','Varsovie','2026-12-08 11:25','2026-12-08 12:40','LOT LO388',1],
 ['f3','WAW','RMO','Varsovie','Chișinău','2026-12-08 14:55','2026-12-08 17:40','LOT LO515',1],
@@ -88,7 +94,6 @@ const SEED=[['f1','BOD','BER','Bordeaux','Berlin','2026-12-07 21:10','2026-12-07
 ['f6','BCN','BOD','Barcelone','Bordeaux','2026-12-20 07:40','2026-12-20 08:55','Vueling VY 8120',1]]
 .map(([id,a,b,fa,fb,dep,arr,co,tz])=>({id,type:'flight',a,b,fa,fb,dep,arr,co,tz,done:false,updatedAt:1}));
 const WV='https://fr.wikivoyage.org/wiki/Chișinău';
-// Guide : résumés rédigés d’après Wikivoyage (CC BY-SA), embarqués pour fonctionner hors ligne
 const G=[
 {c:'🍷',t:'Cricova',d:'Caves à vin souterraines aux portes de la capitale : on les visite en galeries avec dégustation. Réserve à l’avance.',a:'Cricova, Moldavie'},
 {c:'🍷',t:'Mileștii Mici',d:'Immense cave-labyrinthe, l’une des plus grandes collections de vin au monde. Visite et dégustation.',a:'Mileștii Mici, Moldavie'},
@@ -106,6 +111,12 @@ const INFO=[['💶','Monnaie','Leu moldave (MDL). Cartes acceptées en ville, ga
 ['🛂','Entrée','Vérifie les conditions d’entrée et les conseils aux voyageurs sur le site du ministère des Affaires étrangères. Évite la Transnistrie sans te renseigner.']];
 let items=JSON.parse(localStorage.getItem(K)||'null')||SEED.slice(),tab='agenda';
 const PLAN=[
+{id:'p-b1',cat:'🚌',title:'Train S9 : BER → S Ostbahnhof',date:'2026-12-07',time:'23:59',price:25.80,addr:'Flughafen BER, Berlin',notes:'Départ 23h59 (ou 00h39) · 40 min direct · Pass 24h Berlin ABC (12,90 €/pers.)'},
+{id:'p-b2',cat:'🏛️',title:'East Side Gallery (Mur de Berlin)',date:'2026-12-08',time:'00:40',addr:'Mühlenstraße, Berlin',notes:'20 min à pied (1,4 km) le long du mur peint jusqu’au pont Oberbaumbrücke'},
+{id:'p-b3',cat:'🏛️',title:'Oberbaumbrücke → KitKatClub & Tresor',date:'2026-12-08',time:'01:05',addr:'Köpenicker Straße 70, Berlin',notes:'Traversée du pont illuminé puis passage devant KitKatClub (n°76) et Tresor (n°70)'},
+{id:'p-b4',cat:'🏛️',title:'Berliner Dom & Porte de Brandebourg',date:'2026-12-08',time:'01:50',addr:'Pariser Platz, Berlin',notes:'Cathédrale illuminée sur l’Île aux Musées puis remontée d’Unter den Linden jusqu’à la Porte de Brandebourg et le Reichstag'},
+{id:'p-b5',cat:'🍽️',title:'Mein Haus am See (Bar berlinois)',date:'2026-12-08',time:'02:45',addr:'Brunnenstraße 197, Berlin',notes:'Pause au chaud dans un bar typique ouvert jusqu’à 06h00 (cafés, verres, ambiance détendue)'},
+{id:'p-b6',cat:'🚌',title:'Train S9 : Alexanderplatz → Aéroport BER',date:'2026-12-08',time:'06:53',addr:'S+U Alexanderplatz Bhf, Berlin',notes:'Départ 06h53 (ou 07h13) · 43 min direct · arrivée BER ~07h40 (inclus dans Pass 24h ABC)'},
 {id:'p-h1',cat:'🛏️',title:'Aparthotel Bulevardul Moscova',date:'2026-12-08',time:'15:00',end:'2026-12-10',etime:'11:00',addr:'Bulevardul Moscova 15/1, 2068 Chișinău, Moldavie',price:51,notes:'2 adultes · 2 nuits · arrivée 15:00–23:00 · départ avant 11:00 · réservation confirmée · annulation gratuite'},
 {id:'p-h2',cat:'🛏️',title:'Aparthotel Bulevardul Moscova (Studio Familial)',date:'2026-12-17',time:'15:00',end:'2026-12-19',etime:'11:00',addr:'Bulevardul Moscova 15/1, 2068 Chișinău, Moldavie',price:82,notes:'2 adultes · 2 nuits · ≈ 1 647 MDL payés sur place · annulation gratuite jusqu’au 15/12 à 23:59 · tél. +373 691 31 024'},
 {id:'p-d9',cat:'🌳',title:'Chișinău : parcs et musées',date:'2026-12-09',addr:'Chișinău, Moldavie',notes:'Ajoute chaque parc et musée avec son adresse et son prix.'},
@@ -118,16 +129,28 @@ const PLAN=[
 ].map(p=>({time:'',url:'',price:0,...p,type:'act',updatedAt:1}));
 PLAN.forEach(p=>{if(!items.some(i=>i.id===p.id))items.push(p)});
 
+const BERLIN_STEPS=[
+{n:1,t:'Aéroport BER (Terminal 1)',h:'23:59 (ou 00:39)',c:[52.3649,13.5010],m:'train',dur:'40 min · Train S9 direct',dist:'Pass 24h ABC',a:'Flughafen BER, Berlin',d:'Départ gare souterraine Flughafen BER direction Spandau avec Pass 24h ABC (12,90 €/pers.).'},
+{n:2,t:'S Ostbahnhof → East Side Gallery',h:'00:40 – 01:05',c:[52.5104,13.4347],m:'walk',dur:'20 min à pied',dist:'1,4 km',a:'Mühlenstraße, Berlin',d:'Sortie face au Mur de Berlin peint. Longer Mühlenstraße jusqu’au pont Oberbaumbrücke.'},
+{n:3,t:'Pont Oberbaumbrücke',h:'01:05 – 01:20',c:[52.5018,13.4455],m:'walk',dur:'15 min à pied',dist:'1,1 km',a:'Oberbaumbrücke, Berlin',d:'Traverser le pont en briques rouges illuminé puis remonter Köpenicker Straße.'},
+{n:4,t:'KitKatClub & Tresor',h:'01:20 – 01:50',c:[52.5111,13.4197],m:'walk',dur:'22 min à pied',dist:'1,7 km',a:'Köpenicker Straße 70, Berlin',d:'Passage devant les deux clubs techno mythiques (n°76 et n°70), ouverts cette nuit.'},
+{n:5,t:'Berliner Dom (Île aux Musées)',h:'01:50 – 02:10',c:[52.5190,13.4011],m:'walk',dur:'18 min à pied',dist:'1,4 km',a:'Am Lustgarten, Berlin',d:'Cathédrale illuminée la nuit, puis remontée directe sur l’avenue Unter den Linden.'},
+{n:6,t:'Porte de Brandebourg & Reichstag',h:'02:10 – 02:45',c:[52.5163,13.3777],m:'walk',dur:'25 min à pied (ou U-Bahn)',dist:'2,0 km',a:'Pariser Platz, Berlin',d:'Monuments éclairés et très calmes. Direction Rosenthaler Platz ensuite.'},
+{n:7,t:'Mein Haus am See (Bar typique)',h:'02:45 – 06:30',c:[52.5298,13.4012],m:'walk',dur:'15 min à pied',dist:'1,2 km',a:'Brunnenstraße 197, Berlin',d:'Pause au chaud dans un bar berlinois emblématique ouvert jusqu’à 06h00.'},
+{n:8,t:'S+U Alexanderplatz → Retour BER',h:'06:53 (ou 07:13)',c:[52.5219,13.4132],m:'train',dur:'43 min · Train S9 direct',dist:'Arrivée BER ~07h40',a:'S+U Alexanderplatz Bhf, Berlin',d:'Train S9 direct jusqu’à l’aéroport BER (plus de 3h30 avant le vol LOT de 11h25).'}
+];
+
 // ===== Langue FR / RU : dictionnaire + moteur =====
 const R=Object.assign(Object.create(null),{
 '🇲🇩 Moldavie':'🇲🇩 Молдова','Décembre 2026':'Декабрь 2026','✓ Synchronisé':'✓ Синхронизировано','Hors ligne':'Нет сети','jours':'дней','heures':'часов','min':'мин','Voyage terminé':'Поездка окончена',
-'Agenda':'Планы','Vols':'Рейсы','Budget':'Бюджет','Guide':'Гид','Fermer':'Закрыть','+ Ajouter':'+ Добавить',
+'Agenda':'Планы','Vols':'Рейсы','Berlin':'Берлин','Budget':'Бюджет','Guide':'Гид','Fermer':'Закрыть','+ Ajouter':'+ Добавить',
 'Nouvelle activité':'Новое занятие','Modifier':'Изменить','Type':'Тип','Titre':'Название','Date':'Дата','Heure':'Время','Jusqu’au':'До даты','Heure de fin':'Время окончания','Prix (€)':'Цена (€)','Ce prix est pour':'Эта цена за','Tout le groupe':'Всю группу','1 personne':'1 человека','Site web':'Сайт','Adresse':'Адрес','Notes':'Заметки','Supprimer':'Удалить','Enregistrer':'Сохранить','Ex. Visite de Cricova':'Напр. Экскурсия в Крикову','Rue, ville':'Улица, город',
 'Arrivée':'Заезд','Heure d’arrivée':'Время заезда','Départ':'Выезд','Heure de départ':'Время выезда','Retrait':'Получение','Heure de retrait':'Время получения','Retour':'Возврат','Heure de retour':'Время возврата',
 'Hôtel':'Отель','Location':'Аренда','Essence':'Бензин','Transport':'Транспорт','Resto':'Ресторан','Visite':'Экскурсия','Cave':'Винный погреб','Nature':'Природа','Souvenir':'Сувенир','Shopping':'Шопинг','Autre':'Другое',
 'Billets d’avion':'Авиабилеты','Détails dans Budget':'Подробности во вкладке «Бюджет»','Enregistré ?':'Регистрация ?','✓ Enregistré':'✓ Регистрация пройдена',
 '⚠️ Correspondances à Sofia et Barcelone : billets séparés (7 h 30 d’attente à Sofia, nuit à l’aéroport de Barcelone). Horaires en heure locale.':'⚠️ Пересадки в Софии и Барселоне: билеты раздельные (ожидание 7 ч 30 мин в Софии, ночь в аэропорту Барселоны). Время местное.',
-'Bordeaux':'Бордо','Berlin':'Берлин','Varsovie':'Варшава','Chișinău':'Кишинёв','Sofia':'София','Barcelone':'Барселона',
+'Bordeaux':'Бордо','Varsovie':'Варшава','Chișinău':'Кишинёв','Sofia':'София','Barcelone':'Барселона',
+'Escale nuit Berlin (7 → 8 déc.)':'Ночная пересадка в Берлине (7 → 8 дек.)','Marche totale':'Всего пешком','Train S9 (aller + retour)':'Поезд S9 (туда + обратно)','Pass 24h Berlin ABC (2 pers.)':'Проездной 24ч ABC (2 чел.)','Voir dans l’Agenda':'Открыть в планах','Étapes & temps de trajet':'Этапы и время в пути',
 'Total du voyage':'Всего за поездку','Par personne':'На человека','Détail par poste':'Расходы по статьям','Cumul jour par jour':'Накопление по дням','Réglages':'Настройки','Nombre de personnes':'Количество человек','Billets d’avion (€)':'Авиабилеты (€)','Supplément (€)':'Доплата (€)','Le montant des billets est pour':'Сумма за билеты указана за',
 '💶 Argent de côté':'💶 Отложенные деньги','💵 Cash (€)':'💵 Наличные (€)','🏦 Banque Revolut (€)':'🏦 Банк Revolut (€)','Total disponible':'Всего доступно','Taux de change':'Курс обмена','💵 Cash':'💵 Наличные','🏦 Revolut':'🏦 Revolut','Total en lei':'Всего в леях','Chargement du taux de change…':'Загрузка курса…','hors ligne, dernier taux connu':'нет сети, последний известный курс','Total':'Итого',
 '✈️ Billets d’avion':'✈️ Авиабилеты','🛏️ Hébergement':'🛏️ Проживание','🚗 Location voiture':'🚗 Аренда авто','⛽ Essence':'⛽ Бензин','🚌 Transport':'🚌 Транспорт','🍽️ Restaurants':'🍽️ Рестораны','🏛️ Visites':'🏛️ Достопримечательности','🍷 Caves':'🍷 Винные погреба','🌳 Nature':'🌳 Природа','🎁 Souvenirs':'🎁 Сувениры','🛍️ Shopping':'🛍️ Шопинг','✨ Autre':'✨ Другое',
@@ -147,12 +170,19 @@ const GRU=[['Крикова','Подземные винные погреба у 
 ['Центральный рынок (Piața Centrală)','Сыры, плэчинты (слоёные пироги), простая и недорогая еда. Рядом недорогие хостелы.'],
 ['Районные пекарни','Простая и очень вкусная выпечка и утренний кофе повсюду в городе.']];
 const IRU=[['Валюта','Молдавский лей (MDL). Карты принимают в городе, но держите немного наличных для рынков и экскурсий.'],
-['Аэропорт','Кишинёв (RMO) — единственный международный аэропорт. Wizz Air, HiSky и Fly One летают в несколько городов. Яссы (Румыния) — соседний аэропорт.'],
+['Аэропорт','Кишинёв (RMO) — единственный международный аэропорт. Wizz Air, HiSky и Fly One летают в несколько городов. Яссы (Roumanie) — соседний аэропорт.'],
 ['Транспорт','Один железнодорожный вокзал (Gara Centrală, поезда в Румынию и Украину). Автовокзалы для поездок по стране.'],
 ['Декабрь','Холодная зима: возьмите тёплое пальто, перчатки, шапку и непромокаемую обувь.'],
 ['Розетки','230 В, европейские розетки (тип C/F), как во Франции.'],
 ['Въезд','Проверьте условия въезда и рекомендации для путешественников на сайте МИД. Не ездите в Приднестровье, не узнав заранее.']];
-const PR={'p-h1':['Апарт-отель Bulevardul Moscova','2 взрослых · 2 ночи · заезд 15:00–23:00 · выезд до 11:00 · бронь подтверждена · бесплатная отмена'],
+const PR={
+'p-b1':['Поезд S9 : BER → S Ostbahnhof','Отправление 23:59 (или 00:39) · 40 мин без пересадок · проездной 24ч ABC (12,90 €/чел.)'],
+'p-b2':['East Side Gallery (Берлинская стена)','20 мин пешком (1,4 км) вдоль расписанной стены до моста Обербаумбрюкке'],
+'p-b3':['Обербаумбрюкке → KitKatClub и Tresor','Переход через мост, затем мимо клубов KitKatClub (д. 76) и Tresor (д. 70)'],
+'p-b4':['Берлинский собор и Бранденбургские ворота','Подсвеченный собор на Музейном острове, затем по Унтер-ден-Линден до Бранденбургских ворот и Рейхстага'],
+'p-b5':['Mein Haus am See (Берлинский бар)','Отдых в тепле в колоритном баре, открытом до 06:00 (кофе, напитки, спокойная атмосфера)'],
+'p-b6':['Поезд S9 : Александерплац → Аэропорт BER','Отправление 06:53 (или 07:13) · 43 мин без пересадок · прибытие в BER ~07:40'],
+'p-h1':['Апарт-отель Bulevardul Moscova','2 взрослых · 2 ночи · заезд 15:00–23:00 · выезд до 11:00 · бронь подтверждена · бесплатная отмена'],
 'p-h2':['Апарт-отель Bulevardul Moscova (семейная студия)','2 взрослых · 2 ночи · ≈ 1 647 MDL оплата на месте · бесплатная отмена до 15/12 23:59 · тел. +373 691 31 024'],
 'p-d9':['Кишинёв: парки и музеи','Добавь каждый парк и музей с адресом и ценой.'],
 'p-c1':['Аренда автомобиля','Получение 10/12 в 10:00 · возврат 17/12 в 18:00'],
@@ -233,7 +263,6 @@ const flCard=(f,full)=>`<div class="card bp"><div class="a"><div><div class="cod
 <div class="z"><div><div class="big">${f.dep.slice(11)} → ${f.arr.slice(11)}${f.arr.slice(0,10)!==f.dep.slice(0,10)?' +1':''}</div><div class="m">${esc(f.co)}</div></div>
 ${full?`<button class="btn ${f.done?'ok':''}" onclick="chk('${f.id}')">${f.done?'✓ Enregistré':'Enregistré ?'}</button>`:''}</div></div>`;
 function setP(v){put({...cfg(),people:Math.max(1,parseInt(v)||1),updatedAt:Date.now()})}
-// Argent de côté (€) + taux de change EUR → leu moldave (MDL)
 let FX=null;try{FX=JSON.parse(localStorage.getItem('moldavie_fx')||'null')}catch(e){}
 const fmtL=n=>Math.round(n||0).toLocaleString(loc())+' lei',dec=x=>String(x||0).replace('.',',');
 const wal=()=>items.find(i=>i.id==='p-wal')||{id:'p-wal',type:'wallet',cash:0,bank:0};
@@ -252,12 +281,49 @@ async function fx(){try{let r;
   paintFx()}
 function setF(k,v){const c=items.find(i=>i.id==='p-fp')||{id:'p-fp',type:'cost',base:0,extra:0};put({...c,[k]:k==='pp'?v==='1':num(v),updatedAt:Date.now()})}
 function chk(id){const f=items.find(i=>i.id===id);put({...f,done:!f.done,updatedAt:Date.now()})}
+
+let BMAP=null,BMK=[];
+function initBMap(){
+  const el=$('#bmap');if(!el||typeof L==='undefined')return;
+  if(BMAP){try{BMAP.remove()}catch(e){}BMAP=null}
+  BMK=[];
+  BMAP=L.map(el,{zoomControl:true}).setView([52.515,13.41],13);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OSM © CARTO',maxZoom:19}).addTo(BMAP);
+  const wCoords=BERLIN_STEPS.slice(1,8).map(s=>s.c);
+  L.polyline([BERLIN_STEPS[0].c,BERLIN_STEPS[1].c],{color:'#38bdf8',weight:3,dashArray:'8,8',opacity:.85}).addTo(BMAP);
+  L.polyline(wCoords,{color:'#ffc928',weight:4,opacity:.95}).addTo(BMAP);
+  L.polyline([BERLIN_STEPS[7].c,BERLIN_STEPS[0].c],{color:'#38bdf8',weight:3,dashArray:'8,8',opacity:.85}).addTo(BMAP);
+  BERLIN_STEPS.forEach((s,i)=>{
+    const ic=L.divIcon({className:'bpin',html:s.n,iconSize:[26,26],iconAnchor:[13,13]});
+    const mk=L.marker(s.c,{icon:ic}).addTo(BMAP).bindPopup(`<b>${s.n}. ${esc(s.t)}</b><br>${esc(s.h)}<br><small>${esc(s.d)}</small>`);
+    BMK.push(mk);
+  });
+  BMAP.fitBounds(L.latLngBounds(wCoords),{padding:[26,26]});
+}
+function focusBStep(i){
+  document.querySelectorAll('.bstep').forEach((el,idx)=>el.classList.toggle('on',idx===i));
+  const s=BERLIN_STEPS[i];if(!s||!BMAP)return;
+  $('#bmap').scrollIntoView({behavior:'smooth',block:'nearest'});
+  BMAP.flyTo(s.c,15,{duration:.7});
+  if(BMK[i])BMK[i].openPopup();
+}
+
 function render(){
-  cd();['agenda','vols','budget','guide'].forEach(t=>$('#t-'+t).className=tab===t?'on':'');$('#fab').style.display=tab==='agenda'?'':'none';
+  cd();['agenda','vols','berlin','budget','guide'].forEach(t=>$('#t-'+t).className=tab===t?'on':'');$('#fab').style.display=tab==='agenda'?'':'none';
   let h='';
   if(tab==='vols'){const c=items.find(i=>i.id==='p-fp')||{base:0,extra:0};
     h+=`<div class="card" onclick="setTab('budget')"><div class="row"><div><div class="m">Billets d’avion</div><div class="big" style="font-size:1.5rem;color:var(--r)">${eur(fcost())}</div></div><div class="m" style="text-align:right">${eur(c.base)} billets<br>+ ${eur(c.extra)} supplément<br><i>Détails dans Budget</i></div></div></div>`;let last='';flights().forEach(f=>{const d=f.dep.slice(0,10);if(d!==last){h+=`<div class="gs" style="text-transform:capitalize">${fmt(d)}</div>`;last=d}h+=flCard(f,1)});
     h+=`<div class="card m">⚠️ Correspondances à Sofia et Barcelone : billets séparés (7 h 30 d’attente à Sofia, nuit à l’aéroport de Barcelone). Horaires en heure locale.</div>`}
+  else if(tab==='berlin'){
+    h+=`<div class="card"><div class="row"><div><div class="big" style="font-size:1.05rem">🇩🇪 Escale nuit Berlin (7 → 8 déc.)</div><div class="m">Arrivée BER 23h10 · Départ BER 11h25</div></div><button class="btn pri" onclick="day='2026-12-08';setTab('agenda')">Voir dans l’Agenda</button></div></div>
+    <div class="sum"><div class="m">Marche totale<b>~1h40 · 6,8 km</b></div><div class="m">Train S9 (aller + retour)<b style="color:var(--b)">40 min × 2</b></div><div class="m">Pass 24h Berlin ABC (2 pers.)<b>25,80 €</b></div><div class="m">Retour aéroport BER<b style="color:#1a8f4a">~07h40</b></div></div>
+    <div id="bmap"></div>
+    <div class="gs" style="margin-top:4px">Étapes & temps de trajet</div>`
+    +BERLIN_STEPS.map((s,i)=>`<div class="card bstep" onclick="focusBStep(${i})"><div class="row"><div style="display:flex;align-items:center"><span class="bnum">${s.n}</span><span class="big">${esc(s.t)}</span></div><span class="pr" style="font-size:.82rem">${esc(s.h)}</span></div>
+      <div class="m" style="margin-top:6px">${esc(s.d)}</div>
+      <div class="row" style="margin-top:8px;padding-top:6px;border-top:1px dashed var(--l)"><span class="m" style="font-weight:700;color:${s.m==='train'?'var(--b)':'#d97706'}">${s.m==='train'?'🚆':'🚶'} ${esc(s.dur)} · ${esc(s.dist)}</span>
+      <a class="tag" style="margin:0" onclick="event.stopPropagation()" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.a)}">📍 Maps</a></div></div>`).join('');
+  }
   else if(tab==='budget'){
     const all=acts(),n=people(),c=items.find(i=>i.id==='p-fp')||{base:0,extra:0},cat={'✈️ Billets d’avion':fcost()};
     all.forEach(a=>{const k=CN[a.cat]||CN['✨'];cat[k]=(cat[k]||0)+cost(a)});
@@ -275,7 +341,7 @@ function render(){
     +`<div class="gs">Infos pratiques</div>`+INFO.map(i=>`<div class="card act"><div class="ico">${i[0]}</div><div class="x"><div class="big">${i[1]}</div><div class="m">${i[2]}</div></div></div>`).join('')
     +`<p class="m" style="text-align:center">Résumés d’après <a href="${WV}" target="_blank" rel="noopener">Wikivoyage</a> (CC BY-SA). Infos à vérifier avant le départ.</p>`}
   else{
-    const all=acts(),dt=all.filter(a=>a.date<=day&&(a.end||a.date)>=day),k=a=>day===a.date?(a.time||'99:99'):'',tot=all.reduce((s,a)=>s+cost(a),0)+fcost(),Z=S(all),hint=v=>v?'':'<span style="display:block;font-size:.7rem;font-weight:400;opacity:.75">Touche pour saisir</span>';
+    const all=acts(),dt=all.filter(a=>a.date<=day&&(a.end||a.date)>=day),k=a=>day===a.date?(a.time||'99:99'):'',tot=all.reduce((s,a)=>s+cost(a),0)+fcost(),Z=S(all);
     h+=`<div class="chips">${days.map(d=>{const dd=new Date(d+'T12:00'),has=all.some(a=>a.date<=d&&(a.end||a.date)>=d)||flights().some(f=>f.dep.startsWith(d));return`<button class="chip ${d===day?'on':''} ${has?'dot':''}" onclick="day='${d}';render()">${dd.toLocaleDateString(loc(),{weekday:'short'})}<b>${dd.getDate()}</b></button>`}).join('')}</div>
     <div class="sum"><div class="m" onclick="showBox('day')">Ce jour<b>${eur(dt.filter(a=>a.date===day).reduce((s,a)=>s+cost(a),0))}</b></div><div class="m" onclick="showBox('act')">🎟️ Activités<b>${eur(Z.a)}</b></div><div class="m" onclick="showBox('h')">🛏️ Hébergement<b>${eur(Z.h)}</b></div><div class="m" onclick="showBox('c')">🚗 Location voiture<b>${eur(Z.c)}</b></div><div class="m" onclick="showBox('f')">⛽ Essence<b>${eur(Z.f)}</b></div><div class="m" onclick="showBox('r')">🍽️ Restaurants<b>${eur(Z.r)}</b></div><div class="m" onclick="showBox('s')">🎁 Souvenirs<b>${eur(Z.s)}</b></div><div class="m" onclick="showBox('fl')">✈️ Billets d’avion<b style="color:var(--b)">${eur(fcost())}</b></div><div class="m" style="background:color-mix(in srgb,var(--r) 14%,var(--c))" onclick="showBox('tot')">Total cumulé<b>${eur(tot)}</b></div><div class="m" style="background:color-mix(in srgb,var(--b) 16%,var(--c))" onclick="showBox('pp')">Par personne<b style="color:var(--b)">${eur(tot/people())}</b></div></div>
     <div class="gs" style="margin-top:0;text-transform:capitalize">${fmt(day)}</div>`;
@@ -285,7 +351,7 @@ function render(){
       ${a.addr?`<a class="tag" onclick="event.stopPropagation()" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.addr)}">📍 ${esc(a.addr)}</a>`:''}
       ${a.url?`<a class="tag" onclick="event.stopPropagation()" target="_blank" rel="noopener" href="${esc(link(a.url))}">🔗 Site web</a>`:''}${a.notes?`<div class="m" style="margin-top:6px">${esc(a.notes)}</div>`:''}</div></div>`);
     if(!dt.length)h+=`<div class="card m" style="text-align:center">Rien de prévu ce jour-là.<br>Appuie sur + ou pioche une idée dans le Guide 🧭</div>`}
-  $('#main').innerHTML=h;paintFx();paintLg();tr()}
+  $('#main').innerHTML=h;if(tab==='berlin')initBMap();paintFx();paintLg();tr()}
 const TY=[['🛏️','Hôtel'],['🚗','Location'],['⛽','Essence'],['🚌','Transport'],['🍽️','Resto'],['🏛️','Visite'],['🍷','Cave'],['🌳','Nature'],['🎁','Souvenir'],['🛍️','Shopping'],['✨','Autre']];
 $('#tiles').innerHTML=TY.map(t=>`<button type="button" class="tile" data-c="${t[0]}" onclick="tc('${t[0]}')"><span>${t[0]}</span>${t[1]}</button>`).join('');
 const LB={'🛏️':['Arrivée','Heure d’arrivée','Départ','Heure de départ'],'🚗':['Retrait','Heure de retrait','Retour','Heure de retour']},LD=['Date','Heure','Jusqu’au','Heure de fin'];
