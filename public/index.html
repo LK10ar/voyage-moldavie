@@ -86,7 +86,7 @@ input,textarea,select{width:100%;padding:11px;border:1px solid var(--l);border-r
 </form></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const K='moldavie_items',T='moldavie_token',$=s=>document.querySelector(s),dlg=$('#dlg');
+const K='moldavie_items',T='moldavie_token',$=s=>document.querySelector(s);
 let LG=localStorage.getItem('moldavie_lang')==='ru'?'ru':'fr';const loc=()=>LG==='ru'?'ru-RU':'fr-FR';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&','<':'<','>':'>','"':'"'}[c]));
 const SEED=[['f1','BOD','BER','Bordeaux','Berlin','2026-12-07 21:10','2026-12-07 23:10','easyJet U2 5154',1],
@@ -403,4 +403,6 @@ addEventListener('online',sync);document.addEventListener('visibilitychange',()=
 if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js');
 render();sync();fx();
 setInterval(()=>{if(!document.hidden)fx()},3e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)fx()});addEventListener('online',fx);
-</script></body></html>
+</script>
+<script src="/moldavie-fiches.js"></script>
+</body></html>
